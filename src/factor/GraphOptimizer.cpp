@@ -13,14 +13,13 @@ GraphOptimizer::GraphOptimizer(ros::NodeHandle nh, DataContainer* dc)
 	pub_odom_ 		= nh.advertise<nav_msgs::Odometry>("/odom", 1000);
 
 	// GTSAM
-	ISAM2Params parameters;
 	parameters.relinearizeThreshold = 0.01;
 	parameters.relinearizeSkip = 1;
 	isam2 = new ISAM2(parameters);
 
 	Eigen::AngleAxisd rollAngle(0.0, Eigen::Vector3d::UnitX());   //M_PI
 	Eigen::AngleAxisd pitchAngle(0.0, Eigen::Vector3d::UnitY());
-	Eigen::AngleAxisd yawAngle(0, Eigen::Vector3d::UnitZ());
+	Eigen::AngleAxisd yawAngle(0.0, Eigen::Vector3d::UnitZ());
 	Eigen::Quaternion<double> init_q = yawAngle * pitchAngle * rollAngle;
 
 	Pose2 prior_pose = gtsam::Pose2(Rot2(0), gtsam::Point2(.0,.0));
@@ -30,8 +29,8 @@ GraphOptimizer::GraphOptimizer(ros::NodeHandle nh, DataContainer* dc)
 	prior_noise_model_ = noiseModel::Diagonal::Sigmas((Vector(3) << 1e-4, 1e-4, 1e-4).finished());
 	loose_prior_noise_model_ = noiseModel::Diagonal::Sigmas((Vector(3) << 1e2, 1e2, 1e2).finished());
 	odom_noise_model_ = noiseModel::Diagonal::Sigmas((Vector(3) << 1e-1, 1e-2, 1e-2).finished());  // m, m, rad
-	key_noise_model_ = noiseModel::Diagonal::Sigmas((Vector(1) << 1e-3).finished());
-	rot_noise_model_ = noiseModel::Diagonal::Sigmas((Vector(1) << 1e-2).finished());
+	key_noise_model_ = noiseModel::Diagonal::Sigmas((Vector(1) << 1e-0).finished());
+	rot_noise_model_ = noiseModel::Diagonal::Sigmas((Vector(1) << 1e-0).finished());
 
 	// Add prior factor to the graph.
 	poseGraph->addPrior(X(pose_count), prior_pose, prior_noise_model_);
@@ -197,8 +196,8 @@ GraphOptimizer::regenerateOdomFactor()
 			Pose2 prop_pose = gtsam::Pose2(orien, prop_point);
 
 			Pose2 odom_delta = gtsam::Pose2(dc_->odom_list[num-1][0], dc_->odom_list[num-1][1], dc_->odom_list[num-1][2]); // x,y,theta
-			// poseGraph->addPrior(X(key_node+num), prop_pose, loose_prior_noise_model_);
 			poseGraph->add(BetweenFactor<Pose2>(X(key_node+num-ii), X(key_node+num), odom_delta, odom_noise_model_));
+
 
 			cout << "Current pose number: " << key_node+num << endl;
 			cout << "Best Matching pair: " << key_node+num-ii << " & " << key_node+num <<endl;
@@ -342,6 +341,7 @@ GraphOptimizer::generateKeyfFactor()
 				}
 				cout << endl;
 			}
+			
 
 			int p_size = num;
 			if(p_size > 2) {
@@ -351,12 +351,13 @@ GraphOptimizer::generateKeyfFactor()
 				isam2->update();
 				Values odom_result = isam2->calculateEstimate();
 
-				poseGraph->resize(0);
-    			initial_values.clear();
-			
+				isam2 = new ISAM2(parameters);
+				poseGraph = new NonlinearFactorGraph();
+				gtsam::Values NewGraphValues;
+				initial_values = NewGraphValues;
+
 				/////////////////////////////////////////////////////////
 				prev_pose = odom_result.at<Pose2>(X(new_key_node));
-				poseGraph->addPrior(X(new_key_node), prev_pose, prior_noise_model_);
 
 				cout << "Last Pose value:\n     x:" << prev_pose.translation().x() 
 					<< "     y:"<< prev_pose.translation().y() 
@@ -410,6 +411,13 @@ GraphOptimizer::generateKeyfFactor()
 				dc_->odom_list.fill({});
 				for (int ii = p_ind; ii < num; ii++)
 				{
+					int idx = pose_count-num+1+ii;
+					Pose2 pose = odom_result.at<Pose2>(X(idx));
+
+					poseGraph->addPrior(X(idx), pose, loose_prior_noise_model_);
+					
+					initial_values.insert(X(idx), pose);
+
 					dc_->window_list.push_back(*(iter_p + ii - p_ind));
 					dc_->window_list_cart.push_back(*(iter_c + ii - p_ind));
 					dc_->window_list_cart_f.push_back(*(iter_cf + ii - p_ind));
