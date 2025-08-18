@@ -1,5 +1,5 @@
 
-# PhaRaO (w/ GTSAM)
+# OpenMind
 
 This repo reproduces the code for the paper [PhaRaO: Direct Radar Odometry using Phase Correlation.](https://rpm.snu.ac.kr/publications/yspark-2020-icra.pdf)
 Although the original paper is based on iSAM, this release integrate the code with gtSAM.
@@ -27,7 +27,7 @@ Although the original paper is based on iSAM, this release integrate the code wi
    $ make  
    $ sudo make install 
    
-   If **_FFTW3LibraryDepend.cmake_** file-related error occurred, try the below lines. Check [this issue](https://github.com/hyesu-jang/PhaRaO_gtsam/issues/2)
+   If **_FFTW3LibraryDepend.cmake_** file-related error occurred, try the below lines. Check [this issue](https://github.com/hyesu-jang/OpenMind/issues/2)
  
    $ sudo cp FFTW3LibraryDepends.cmake /usr/local/lib/cmake/fftw3/  
 
@@ -43,7 +43,7 @@ Although the original paper is based on iSAM, this release integrate the code wi
    ~~~
 2. Download the source file for PhaRaO
    ~~~
-   git clone https://github.com/hyesu-jang/PhaRaO_gtsam.git
+   git clone https://github.com/hyesu-jang/OpenMind.git
    ~~~
 
 3. Compile the source file
@@ -57,12 +57,12 @@ Although the original paper is based on iSAM, this release integrate the code wi
     ~~~
 5. Run PhaRaO node and rviz
     ~~~
-    rosrun pharao_gtsam pharao_gtsam_node
-    rviz -d ~/catkin_ws/src/PhaRaO_gtsam/rviz/odom.rviz
+    rosrun OpenMind OpenMind_node
+    rviz -d ~/catkin_ws/src/OpenMind/rviz/odom.rviz
     ~~~
 5-1. Or run by using launch file
 ~~~
-roslaunch src/PhaRaO_gtsam/launch/radar_odom.launch
+roslaunch src/OpenMind/launch/radar_odom.launch
 ~~~
 
 5-2. Saving result trajectory
@@ -73,6 +73,6 @@ Enable save flag "True"
 ## Parameter Changing
 If your bag file fails to generate odometry, revise the parameter in the file **_radar_odom.cpp_**
 
-1. [Cost](https://github.com/hyesu-jang/PhaRaO_gtsam/blob/258a9e1e354d34ad936613117b53aabf090398fc/src/radar_odom.cpp#L491) for generating odometry factor
+1. [Cost](https://github.com/hyesu-jang/OpenMind/blob/258a9e1e354d34ad936613117b53aabf090398fc/src/radar_odom.cpp#L491) for generating odometry factor
 
-2. [Cost](https://github.com/hyesu-jang/PhaRaO_gtsam/blob/258a9e1e354d34ad936613117b53aabf090398fc/src/radar_odom.cpp#L623) for keyframe factor
+2. [Cost](https://github.com/hyesu-jang/OpenMind/blob/258a9e1e354d34ad936613117b53aabf090398fc/src/radar_odom.cpp#L623) for keyframe factor
