@@ -1,5 +1,5 @@
 
-# ALCsamp
+# modflow6
 
 This repo reproduces the code for the paper [PhaRaO: Direct Radar Odometry using Phase Correlation.](https://rpm.snu.ac.kr/publications/yspark-2020-icra.pdf)
 Although the original paper is based on iSAM, this release integrate the code with gtSAM.
